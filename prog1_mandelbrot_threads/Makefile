@@ -12,6 +12,9 @@ PPM_OBJ=$(addprefix $(OBJDIR)/, $(subst $(COMMONDIR)/,, $(PPM_CXX:.cpp=.o)))
 
 default: $(APP_NAME)
 
+debug: CXXFLAGS=-I../common -Iobjs/ -O0 -g -std=c++11 -Wall -fPIC
+debug: $(APP_NAME)
+
 .PHONY: dirs clean
 
 dirs:
