@@ -34,9 +34,15 @@ void workerThreadStart(WorkerArgs *const args) {
   int startRow = (args->threadId) * ((args->height) / (args->numThreads));
   int numRows = ((args->height) / (args->numThreads));
 
+  double time = 1e30;
+  double startTime = CycleTimer::currentSeconds();
   mandelbrotSerial(args->x0, args->y0, args->x1, args->y1, args->width,
                    args->height, startRow, numRows, args->maxIterations,
                    args->output);
+  double endTime = CycleTimer::currentSeconds();
+  time = endTime - startTime;
+  printf("[threadComputation] ~ {threadID : %d} - {computeTime: %f}\n",
+         args->threadId, time);
 }
 
 //

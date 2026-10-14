@@ -91,6 +91,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Invalid view index\n");
         return 1;
       }
+      double minSerial = 1e30;
       break;
     }
     case '?':
