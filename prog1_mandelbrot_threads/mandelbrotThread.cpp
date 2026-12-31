@@ -24,19 +24,16 @@ extern void mandelbrotSerial(float x0, float y0, float x1, float y1, int width,
 // Thread entrypoint.
 void workerThreadStart(WorkerArgs *const args) {
 
-  // Spatial (block) decomposition: each thread gets one contiguous band of
-  // rows. The last thread also takes the rows left over when height does not
-  // divide evenly by numThreads.
-  int rowsPerThread = args->height / args->numThreads;
-  int startRow = args->threadId * rowsPerThread;
-  int numRows = (args->threadId == args->numThreads - 1)
-                    ? args->height - startRow
-                    : rowsPerThread;
-
+  // Interleaved decomposition: thread t computes rows t, t + T, t + 2T, ...
+  // where T is numThreads. Expensive rows are clustered together in the image,
+  // so dealing rows out round robin gives every thread a similar mix of cheap
+  // and expensive work without any synchronization.
   double startTime = CycleTimer::currentSeconds();
-  mandelbrotSerial(args->x0, args->y0, args->x1, args->y1, args->width,
-                   args->height, startRow, numRows, args->maxIterations,
-                   args->output);
+  for (int row = args->threadId; row < (int)args->height;
+       row += args->numThreads) {
+    mandelbrotSerial(args->x0, args->y0, args->x1, args->y1, args->width,
+                     args->height, row, 1, args->maxIterations, args->output);
+  }
   double endTime = CycleTimer::currentSeconds();
   double time = endTime - startTime;
   printf("[threadComputation] ~ {threadID : %d} - {computeTime: %fs}\n",
