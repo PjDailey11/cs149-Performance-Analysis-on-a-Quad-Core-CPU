@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Draws the graphs in docs/ from the raw output in docs/results/."""
 import re
-from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -21,14 +20,27 @@ def sections(name):
         yield header.strip(), body
 
 
-def best(name, pattern):
-    """Highest value of `pattern` across the repeated runs of each header."""
-    values = defaultdict(float)
+def fastest(name, label, key=lambda header: header):
+    """Shortest time in ms printed as [label], over all launches sharing a key."""
+    times = {}
     for header, body in sections(name):
-        match = re.search(pattern, body)
-        if match:
-            values[header] = max(values[header], float(match.group(1)))
-    return values
+        for match in re.finditer(rf"\[{label}\]:\s+\[([\d.]+)\] ms", body):
+            group = key(header)
+            times[group] = min(times.get(group, float("inf")), float(match.group(1)))
+    return times
+
+
+def speedups(name, label):
+    """Fastest serial time of the same view divided by fastest parallel time.
+
+    Other load on the machine can only slow a run down, so taking the minimum
+    over every launch, with one serial baseline per view, resists noise better
+    than averaging the ratios printed by each launch.
+    """
+    view = lambda header: re.search(r"view=(\d+)", header).group(1)
+    serial = fastest(name, "mandelbrot serial", view)
+    parallel = fastest(name, label)
+    return {header: serial[view(header)] / ms for header, ms in parallel.items()}
 
 
 def save(figure, name):
@@ -38,7 +50,7 @@ def save(figure, name):
 
 
 def prog1():
-    speedup = best("prog1.txt", r"\(([\d.]+)x speedup from \d+ threads\)")
+    speedup = speedups("prog1.txt", "mandelbrot thread")
     figure, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
     for view, axis in zip((1, 2), axes):
         for name, color in (("block", ORANGE), ("interleaved", BLUE)):
@@ -56,7 +68,10 @@ def prog1():
 
 
 def prog2():
-    used = best("prog2.txt", r"Vector Utilization:\s+([\d.]+)%")
+    used = {
+        header: float(re.search(r"Vector Utilization:\s+([\d.]+)%", body).group(1))
+        for header, body in sections("prog2.txt")
+    }
     widths = [h.split("=")[1] for h in used]
     figure, axis = plt.subplots(figsize=(6, 4))
     axis.bar(widths, list(used.values()), color=BLUE)
@@ -65,7 +80,7 @@ def prog2():
 
 
 def prog3():
-    speedup = best("prog3.txt", r"\(([\d.]+)x speedup from task ISPC\)")
+    speedup = speedups("prog3.txt", "mandelbrot multicore ispc")
     figure, axis = plt.subplots(figsize=(7, 4))
     for view, color in ((1, BLUE), (2, ORANGE)):
         points = sorted(
