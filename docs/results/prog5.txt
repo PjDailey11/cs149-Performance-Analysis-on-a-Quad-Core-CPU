@@ -1,0 +1,18 @@
+## run
+[saxpy ispc]:		[9.406] ms	[31.686] GB/s	[4.253] GFLOPS
+[saxpy task ispc]:	[5.910] ms	[50.428] GB/s	[6.768] GFLOPS
+				(1.59x speedup from use of tasks)
+[saxpy stream x1]:	[6.574] ms	[34.002] GB/s	[6.085] GFLOPS
+[saxpy stream x12]:	[5.731] ms	[38.998] GB/s	[6.979] GFLOPS
+## run
+[saxpy ispc]:		[9.209] ms	[32.360] GB/s	[4.343] GFLOPS
+[saxpy task ispc]:	[5.974] ms	[49.890] GB/s	[6.696] GFLOPS
+				(1.54x speedup from use of tasks)
+[saxpy stream x1]:	[6.785] ms	[32.941] GB/s	[5.895] GFLOPS
+[saxpy stream x12]:	[5.919] ms	[37.764] GB/s	[6.758] GFLOPS
+## run
+[saxpy ispc]:		[9.777] ms	[30.483] GB/s	[4.091] GFLOPS
+[saxpy task ispc]:	[5.900] ms	[50.514] GB/s	[6.780] GFLOPS
+				(1.66x speedup from use of tasks)
+[saxpy stream x1]:	[6.421] ms	[34.813] GB/s	[6.230] GFLOPS
+[saxpy stream x12]:	[5.813] ms	[38.449] GB/s	[6.881] GFLOPS

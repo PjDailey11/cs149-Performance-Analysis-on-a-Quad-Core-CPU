@@ -1,0 +1,12 @@
+CPU(s):                                  12
+Model name:                              12th Gen Intel(R) Core(TM) i5-12400
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+CPU(s) scaling MHz:                      66%
+L1d cache:                               288 KiB (6 instances)
+L2 cache:                                7.5 MiB (6 instances)
+L3 cache:                                18 MiB (1 instance)
+6.18.71-1-lts
+g++ (GCC) 16.2.1 20260810
+Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.32.0 (build commit 2b17b0ef24032610 @ 20261014, LLVM 23.1.1)
+load at start: 2.43 6.28 8.01

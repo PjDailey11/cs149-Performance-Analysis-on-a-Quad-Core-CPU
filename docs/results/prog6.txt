@@ -1,0 +1,42 @@
+## serial
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 90833.478 ms
+[computeCentroids]:   688.446 ms
+[computeCost]:        30519.773 ms
+[Total Time]: 122041.706 ms
+## parallel
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 16216.320 ms
+[computeCentroids]:   705.246 ms
+[computeCost]:        29968.479 ms
+[Total Time]: 46890.055 ms
+## serial
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 90806.244 ms
+[computeCentroids]:   674.477 ms
+[computeCost]:        29872.900 ms
+[Total Time]: 121353.630 ms
+## parallel
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 16125.719 ms
+[computeCentroids]:   696.911 ms
+[computeCost]:        30265.253 ms
+[Total Time]: 47087.890 ms
+## serial
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 90894.141 ms
+[computeCentroids]:   659.269 ms
+[computeCost]:        30196.547 ms
+[Total Time]: 121749.967 ms
+## parallel
+Running K-means with: M=1000000, N=100, K=3, epsilon=0.100000
+[Iterations]: 22
+[computeAssignments]: 16007.699 ms
+[computeCentroids]:   656.714 ms
+[computeCost]:        30204.502 ms
+[Total Time]: 46868.927 ms

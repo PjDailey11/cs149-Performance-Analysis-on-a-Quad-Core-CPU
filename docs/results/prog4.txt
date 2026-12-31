@@ -1,0 +1,72 @@
+## random
+[sqrt serial]:		[762.622] ms
+[sqrt ispc]:		[193.915] ms
+[sqrt task ispc]:	[19.388] ms
+[sqrt avx2]:		[158.193] ms
+				(4.82x speedup from AVX2 intrinsics)
+				(3.93x speedup from ISPC)
+				(39.34x speedup from task ISPC)
+## random
+[sqrt serial]:		[731.148] ms
+[sqrt ispc]:		[187.710] ms
+[sqrt task ispc]:	[18.997] ms
+[sqrt avx2]:		[159.298] ms
+				(4.59x speedup from AVX2 intrinsics)
+				(3.90x speedup from ISPC)
+				(38.49x speedup from task ISPC)
+## random
+[sqrt serial]:		[774.990] ms
+[sqrt ispc]:		[195.527] ms
+[sqrt task ispc]:	[28.573] ms
+[sqrt avx2]:		[171.032] ms
+				(4.53x speedup from AVX2 intrinsics)
+				(3.96x speedup from ISPC)
+				(27.12x speedup from task ISPC)
+## best
+[sqrt serial]:		[1562.834] ms
+[sqrt ispc]:		[310.929] ms
+[sqrt task ispc]:	[34.874] ms
+[sqrt avx2]:		[236.380] ms
+				(6.61x speedup from AVX2 intrinsics)
+				(5.03x speedup from ISPC)
+				(44.81x speedup from task ISPC)
+## best
+[sqrt serial]:		[1389.728] ms
+[sqrt ispc]:		[304.352] ms
+[sqrt task ispc]:	[35.176] ms
+[sqrt avx2]:		[221.130] ms
+				(6.28x speedup from AVX2 intrinsics)
+				(4.57x speedup from ISPC)
+				(39.51x speedup from task ISPC)
+## best
+[sqrt serial]:		[1499.533] ms
+[sqrt ispc]:		[330.211] ms
+[sqrt task ispc]:	[52.512] ms
+[sqrt avx2]:		[251.266] ms
+				(5.97x speedup from AVX2 intrinsics)
+				(4.54x speedup from ISPC)
+				(28.56x speedup from task ISPC)
+## worst
+[sqrt serial]:		[225.154] ms
+[sqrt ispc]:		[309.304] ms
+[sqrt task ispc]:	[34.823] ms
+[sqrt avx2]:		[230.696] ms
+				(0.98x speedup from AVX2 intrinsics)
+				(0.73x speedup from ISPC)
+				(6.47x speedup from task ISPC)
+## worst
+[sqrt serial]:		[198.557] ms
+[sqrt ispc]:		[299.763] ms
+[sqrt task ispc]:	[35.040] ms
+[sqrt avx2]:		[214.747] ms
+				(0.92x speedup from AVX2 intrinsics)
+				(0.66x speedup from ISPC)
+				(5.67x speedup from task ISPC)
+## worst
+[sqrt serial]:		[201.232] ms
+[sqrt ispc]:		[306.731] ms
+[sqrt task ispc]:	[35.001] ms
+[sqrt avx2]:		[228.111] ms
+				(0.88x speedup from AVX2 intrinsics)
+				(0.66x speedup from ISPC)
+				(5.75x speedup from task ISPC)
