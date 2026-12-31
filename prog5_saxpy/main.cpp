@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <algorithm>
+#include <stdlib.h>
+#include <thread>
 
 #include "CycleTimer.h"
 #include "saxpy_ispc.h"
@@ -17,6 +19,9 @@ static float
 toGFLOPS(int ops, float sec) {
     return static_cast<float>(ops) / 1e9 / sec;
 }
+
+extern void saxpyStream(int N, float a, const float* X, const float* Y,
+                        float* result, int numThreads);
 
 static void verifyResult(int N, float* result, float* gold) {
     for (int i=0; i<N; i++) {
@@ -109,6 +114,33 @@ int main() {
     printf("\t\t\t\t(%.2fx speedup from use of tasks)\n", minISPC/minTaskISPC);
     //printf("\t\t\t\t(%.2fx speedup from ISPC)\n", minSerial/minISPC);
     //printf("\t\t\t\t(%.2fx speedup from task ISPC)\n", minSerial/minTaskISPC);
+
+    //
+    // Streaming-store AVX2 implementation, on one thread and on all of them
+    //
+    float* resultStream =
+        static_cast<float*>(aligned_alloc(32, N * sizeof(float)));
+    std::fill(resultStream, resultStream + N, 0.f);  // fault the pages in first
+
+    const int threadCounts[] = {
+        1, static_cast<int>(std::thread::hardware_concurrency())};
+    for (int threads : threadCounts) {
+        double minStream = 1e30;
+        for (int i = 0; i < 3; ++i) {
+            double startTime = CycleTimer::currentSeconds();
+            saxpyStream(N, scale, arrayX, arrayY, resultStream, threads);
+            double endTime = CycleTimer::currentSeconds();
+            minStream = std::min(minStream, endTime - startTime);
+        }
+
+        verifyResult(N, resultStream, resultSerial);
+
+        printf("[saxpy stream x%d]:\t[%.3f] ms\t[%.3f] GB/s\t[%.3f] GFLOPS\n",
+               threads, minStream * 1000,
+               toBW(3 * N * sizeof(float), minStream),
+               toGFLOPS(TOTAL_FLOPS, minStream));
+    }
+    free(resultStream);
 
     delete[] arrayX;
     delete[] arrayY;
