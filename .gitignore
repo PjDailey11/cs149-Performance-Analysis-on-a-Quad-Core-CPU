@@ -13,3 +13,6 @@ prog5_saxpy/saxpy
 prog6_kmeans/kmeans
 .venv/
 .vscode/
+
+# graphs used by the writeups
+!docs/*.png
