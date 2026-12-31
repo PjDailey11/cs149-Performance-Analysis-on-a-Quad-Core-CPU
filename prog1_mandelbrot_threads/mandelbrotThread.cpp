@@ -24,24 +24,22 @@ extern void mandelbrotSerial(float x0, float y0, float x1, float y1, int width,
 // Thread entrypoint.
 void workerThreadStart(WorkerArgs *const args) {
 
-  // TODO FOR CS149 STUDENTS: Implement the body of the worker
-  // thread here. Each thread should make a call to mandelbrotSerial()
-  // to compute a part of the output image.  For example, in a
-  // program that uses two threads, thread 0 could compute the top
-  // half of the image and thread 1 could compute the bottom half.
+  // Spatial (block) decomposition: each thread gets one contiguous band of
+  // rows. The last thread also takes the rows left over when height does not
+  // divide evenly by numThreads.
+  int rowsPerThread = args->height / args->numThreads;
+  int startRow = args->threadId * rowsPerThread;
+  int numRows = (args->threadId == args->numThreads - 1)
+                    ? args->height - startRow
+                    : rowsPerThread;
 
-  // What I need: threadID, height, numThreads
-  int startRow = (args->threadId) * ((args->height) / (args->numThreads));
-  int numRows = ((args->height) / (args->numThreads));
-
-  double time = 1e30;
   double startTime = CycleTimer::currentSeconds();
   mandelbrotSerial(args->x0, args->y0, args->x1, args->y1, args->width,
                    args->height, startRow, numRows, args->maxIterations,
                    args->output);
   double endTime = CycleTimer::currentSeconds();
-  time = endTime - startTime;
-  printf("[threadComputation] ~ {threadID : %d} - {computeTime: %f}\n",
+  double time = endTime - startTime;
+  printf("[threadComputation] ~ {threadID : %d} - {computeTime: %fs}\n",
          args->threadId, time);
 }
 
@@ -65,9 +63,6 @@ void mandelbrotThread(int numThreads, float x0, float y0, float x1, float y1,
 
   for (int i = 0; i < numThreads; i++) {
 
-    // TODO FOR CS149 STUDENTS: You may or may not wish to modify
-    // the per-thread arguments here.  The code below copies the
-    // same arguments for each thread
     args[i].x0 = x0;
     args[i].y0 = y0;
     args[i].x1 = x1;
