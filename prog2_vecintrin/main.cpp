@@ -242,14 +242,37 @@ void clampedExpSerial(float* values, int* exponents, float* output, int N) {
 
 void clampedExpVector(float* values, int* exponents, float* output, int N) {
 
-  //
-  // CS149 STUDENTS TODO: Implement your vectorized version of
-  // clampedExpSerial() here.
-  //
-  // Your solution should work for any value of
-  // N and VECTOR_WIDTH, not just when VECTOR_WIDTH divides N
-  //
-  
+  __cs149_vec_float x, result;
+  __cs149_vec_int count;
+  __cs149_vec_int zero = _cs149_vset_int(0);
+  __cs149_vec_int one = _cs149_vset_int(1);
+  __cs149_vec_float limit = _cs149_vset_float(9.999999f);
+
+  for (int i = 0; i < N; i += VECTOR_WIDTH) {
+    // The final iteration may cover fewer than VECTOR_WIDTH elements, so only
+    // enable the lanes that map to valid array entries.
+    __cs149_mask valid = _cs149_init_ones(std::min(VECTOR_WIDTH, N - i));
+
+    _cs149_vload_float(x, values + i, valid);
+    _cs149_vload_int(count, exponents + i, valid);
+    _cs149_vset_float(result, 1.f, valid);
+
+    // Multiply by x while any lane still has exponent left. Lanes that are
+    // done are masked off, so an exponent of 0 leaves the result at 1.
+    __cs149_mask active = _cs149_init_ones(0);
+    _cs149_vgt_int(active, count, zero, valid);
+    while (_cs149_cntbits(active) > 0) {
+      _cs149_vmult_float(result, result, x, active);
+      _cs149_vsub_int(count, count, one, active);
+      _cs149_vgt_int(active, count, zero, active);
+    }
+
+    __cs149_mask tooBig = _cs149_init_ones(0);
+    _cs149_vgt_float(tooBig, result, limit, valid);
+    _cs149_vmove_float(result, limit, tooBig);
+
+    _cs149_vstore_float(output + i, result, valid);
+  }
 }
 
 // returns the sum of all elements in values
