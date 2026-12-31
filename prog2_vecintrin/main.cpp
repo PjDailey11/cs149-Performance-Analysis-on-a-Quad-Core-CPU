@@ -289,15 +289,25 @@ float arraySumSerial(float* values, int N) {
 // You can assume N is a multiple of VECTOR_WIDTH
 // You can assume VECTOR_WIDTH is a power of 2
 float arraySumVector(float* values, int N) {
-  
-  //
-  // CS149 STUDENTS TODO: Implement your vectorized version of arraySumSerial here
-  //
-  
-  for (int i=0; i<N; i+=VECTOR_WIDTH) {
+  __cs149_vec_float sum = _cs149_vset_float(0.f);
+  __cs149_vec_float x;
+  __cs149_mask all = _cs149_init_ones();
 
+  // Phase 1, N / VECTOR_WIDTH steps: each lane keeps its own partial sum.
+  for (int i=0; i<N; i+=VECTOR_WIDTH) {
+    _cs149_vload_float(x, values+i, all);
+    _cs149_vadd_float(sum, sum, x, all);
   }
 
-  return 0.0;
-}
+  // Phase 2, log2(VECTOR_WIDTH) steps: hadd adds neighbouring lanes, then
+  // interleave moves the distinct results together so the next hadd can
+  // combine them. Afterwards every lane holds the total.
+  for (int width=VECTOR_WIDTH; width>1; width/=2) {
+    _cs149_hadd_float(sum, sum);
+    _cs149_interleave_float(sum, sum);
+  }
 
+  float lanes[VECTOR_WIDTH];
+  _cs149_vstore_float(lanes, sum, all);
+  return lanes[0];
+}
