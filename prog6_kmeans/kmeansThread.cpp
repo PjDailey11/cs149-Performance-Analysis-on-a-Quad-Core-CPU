@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <thread>
+#include <vector>
 
 #include "CycleTimer.h"
 
@@ -11,6 +12,9 @@ using namespace std;
 typedef struct {
   // Control work assignments
   int start, end;
+
+  // Range of data points handled by one computeAssignments worker
+  int mStart, mEnd;
 
   // Shared by all functions
   double *data;
@@ -62,30 +66,43 @@ double dist(double *x, double *y, int nDim) {
 }
 
 /**
- * Assigns each data point to its "closest" cluster centroid.
+ * Assigns each data point in [mStart, mEnd) to its "closest" cluster centroid.
+ * Each thread owns a disjoint range of points, so no synchronization is needed.
  */
-void computeAssignments(WorkerArgs *const args) {
-  double *minDist = new double[args->M];
-  
-  // Initialize arrays
-  for (int m =0; m < args->M; m++) {
-    minDist[m] = 1e30;
-    args->clusterAssignments[m] = -1;
-  }
-
-  // Assign datapoints to closest centroids
-  for (int k = args->start; k < args->end; k++) {
-    for (int m = 0; m < args->M; m++) {
-      double d = dist(&args->data[m * args->N],
-                      &args->clusterCentroids[k * args->N], args->N);
-      if (d < minDist[m]) {
-        minDist[m] = d;
-        args->clusterAssignments[m] = k;
+void computeAssignmentsRange(WorkerArgs args) {
+  for (int m = args.mStart; m < args.mEnd; m++) {
+    double minDist = 1e30;
+    int best = -1;
+    for (int k = args.start; k < args.end; k++) {
+      double d = dist(&args.data[m * args.N],
+                      &args.clusterCentroids[k * args.N], args.N);
+      if (d < minDist) {
+        minDist = d;
+        best = k;
       }
     }
+    args.clusterAssignments[m] = best;
+  }
+}
+
+/**
+ * Splits the data points across all hardware threads. Parallelizing over M
+ * (1e6 points) rather than K (3 clusters) keeps every core busy.
+ */
+void computeAssignments(WorkerArgs *const args) {
+  int numThreads = max(1u, thread::hardware_concurrency());
+  vector<thread> workers;
+  int span = args->M / numThreads;
+
+  for (int t = 0; t < numThreads; t++) {
+    WorkerArgs part = *args;
+    part.mStart = t * span;
+    part.mEnd = (t == numThreads - 1) ? args->M : part.mStart + span;
+    workers.emplace_back(computeAssignmentsRange, part);
   }
 
-  delete[] minDist;
+  for (auto &worker : workers)
+    worker.join();
 }
 
 /**
