@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <pthread.h>
 #include <math.h>
+#include <string.h>
 
 #include "CycleTimer.h"
 #include "sqrt_ispc.h"
@@ -18,7 +19,14 @@ static void verifyResult(int N, float* result, float* gold) {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
+
+    // Input selection: "random" (default), "best" or "worst" case for SIMD.
+    const char* mode = argc > 1 ? argv[1] : "random";
+    if (strcmp(mode, "random") && strcmp(mode, "best") && strcmp(mode, "worst")) {
+        fprintf(stderr, "Usage: %s [random|best|worst]\n", argv[0]);
+        return 1;
+    }
 
     const unsigned int N = 20 * 1000 * 1000;
     const float initialGuess = 1.0f;
@@ -29,12 +37,17 @@ int main() {
 
     for (unsigned int i=0; i<N; i++)
     {
-        // TODO: CS149 students.  Attempt to change the values in the
-        // array here to meet the instructions in the handout: we want
-        // to you generate best and worse-case speedups
-        
-        // starter code populates array with random input values
-        values[i] = .001f + 2.998f * static_cast<float>(rand()) / RAND_MAX;
+        if (!strcmp(mode, "best")) {
+            // Every lane needs the same, large number of iterations, so no
+            // lane ever waits on another and the serial code is at its slowest.
+            values[i] = 2.999f;
+        } else if (!strcmp(mode, "worst")) {
+            // One slow value per 8-wide gang. The other seven lanes start at
+            // the answer (x = 1) and sit idle while the slow lane iterates.
+            values[i] = (i % 8 == 0) ? 2.999f : 1.f;
+        } else {
+            values[i] = .001f + 2.998f * static_cast<float>(rand()) / RAND_MAX;
+        }
     }
 
     // generate a gold version to check results
