@@ -77,7 +77,7 @@ void initCentroids(double *clusterCentroids, int K, int N) {
   }
 }
 
-int main() {
+int main(int argc, char **argv) {
   srand(SEED);
 
   int M, N, K;
@@ -87,45 +87,39 @@ int main() {
   double *clusterCentroids;
   int *clusterAssignments;
 
-  // NOTE: we will grade your submission using the data in data.dat
-  // which is read by this function
-  readData("./data.dat", &data, &clusterCentroids, &clusterAssignments, &M, &N,
-           &K, &epsilon);
+  // By default the data set is read from ./data.dat. "--synthetic" generates
+  // one in memory instead, using the fixed SEED so every run is identical.
+  if (argc > 1 && string(argv[1]) == "--synthetic") {
+    M = 1e6;
+    N = 100;
+    K = 3;
+    epsilon = 0.1;
 
-  // NOTE: if you want to generate your own data (for fun), you can use the
-  // below code
-  /*
-  M = 1e6;
-  N = 100;
-  K = 3;
-  epsilon = 0.1;
+    data = new double[M * N];
+    clusterCentroids = new double[K * N];
+    clusterAssignments = new int[M];
 
-  data = new double[M * N];
-  clusterCentroids = new double[K * N];
-  clusterAssignments = new int[M];
+    // Initialize data
+    initData(data, M, N);
+    initCentroids(clusterCentroids, K, N);
 
-  // Initialize data
-  initData(data, M, N);
-  initCentroids(clusterCentroids, K, N);
-
-  // Initialize cluster assignments
-  for (int m = 0; m < M; m++) {
-    double minDist = 1e30;
-    int bestAssignment = -1;
-    for (int k = 0; k < K; k++) {
-      double d = dist(&data[m * N], &clusterCentroids[k * N], N);
-      if (d < minDist) {
-        minDist = d;
-        bestAssignment = k;
+    // Initialize cluster assignments
+    for (int m = 0; m < M; m++) {
+      double minDist = 1e30;
+      int bestAssignment = -1;
+      for (int k = 0; k < K; k++) {
+        double d = dist(&data[m * N], &clusterCentroids[k * N], N);
+        if (d < minDist) {
+          minDist = d;
+          bestAssignment = k;
+        }
       }
+      clusterAssignments[m] = bestAssignment;
     }
-    clusterAssignments[m] = bestAssignment;
+  } else {
+    readData("./data.dat", &data, &clusterCentroids, &clusterAssignments, &M, &N,
+             &K, &epsilon);
   }
-
-  // Uncomment to generate data file
-  // writeData("./data.dat", data, clusterCentroids, clusterAssignments, &M, &N,
-  //           &K, &epsilon);
-  */
 
   printf("Running K-means with: M=%d, N=%d, K=%d, epsilon=%f\n", M, N,
          K, epsilon);

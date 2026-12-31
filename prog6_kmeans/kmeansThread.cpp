@@ -197,6 +197,7 @@ void kMeansThread(double *data, double *clusterCentroids, int *clusterAssignment
 
   /* Main K-Means Algorithm Loop */
   int iter = 0;
+  double assignTime = 0, centroidTime = 0, costTime = 0;
   while (!stoppingConditionMet(prevCost, currCost, epsilon, K)) {
     // Update cost arrays (for checking convergence criteria)
     for (int k = 0; k < K; k++) {
@@ -207,12 +208,25 @@ void kMeansThread(double *data, double *clusterCentroids, int *clusterAssignment
     args.start = 0;
     args.end = K;
 
+    double t0 = CycleTimer::currentSeconds();
     computeAssignments(&args);
+    double t1 = CycleTimer::currentSeconds();
     computeCentroids(&args);
+    double t2 = CycleTimer::currentSeconds();
     computeCost(&args);
+    double t3 = CycleTimer::currentSeconds();
+
+    assignTime += t1 - t0;
+    centroidTime += t2 - t1;
+    costTime += t3 - t2;
 
     iter++;
   }
+
+  printf("[Iterations]: %d\n", iter);
+  printf("[computeAssignments]: %.3f ms\n", assignTime * 1000);
+  printf("[computeCentroids]:   %.3f ms\n", centroidTime * 1000);
+  printf("[computeCost]:        %.3f ms\n", costTime * 1000);
 
   delete[] currCost;
   delete[] prevCost;
