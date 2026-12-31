@@ -1,5 +1,9 @@
 
 
+#ifndef TASK_COUNT
+#define TASK_COUNT 100
+#endif
+
 static inline int mandel(float c_re, float c_im, int count) {
     float z_re = c_re, z_im = c_im;
     int i;
@@ -47,7 +51,8 @@ task void mandelbrot_ispc_task(uniform float x0, uniform float y0,
     // taskIndex is an ISPC built-in
     
     uniform int ystart = taskIndex * rowsPerTask;
-    uniform int yend = ystart + rowsPerTask;
+    // the last task may get fewer rows
+    uniform int yend = min(ystart + rowsPerTask, height);
     
     uniform float dx = (x1 - x0) / width;
     uniform float dy = (y1 - y0) / height;
@@ -68,10 +73,12 @@ export void mandelbrot_ispc_withtasks(uniform float x0, uniform float y0,
                                       uniform int output[])
 {
 
-    uniform int rowsPerTask = height / 2;
+    // Many more tasks than hardware threads: rows differ a lot in cost, so
+    // small tasks let idle cores pick up more work from the queue.
+    uniform int numTasks = TASK_COUNT;
+    uniform int rowsPerTask = (height + numTasks - 1) / numTasks;
 
-    // create 2 tasks
-    launch[2] mandelbrot_ispc_task(x0, y0, x1, y1,
+    launch[numTasks] mandelbrot_ispc_task(x0, y0, x1, y1,
                                      width, height,
                                      rowsPerTask,
                                      maxIterations,
